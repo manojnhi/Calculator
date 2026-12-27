@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>अविराज / डोली परिकलक</title>
+<meta name="claude:search" content="A multi function calculator with basic, scientific, GST, EMI and discount modes. Type or tap numbers and see results instantly, in English.">
+<style>
+:root{--bg:#f6f3ff;--card:#fff;--ink:#1e1640;--key:#ebe6fb;--op:#6d3df0;--eq:#ff6b4a;box-sizing:border-box;height:100%;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#130f26;--card:#1e1839;--ink:#f1eeff;--key:#2c2450;--op:#8a63ff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#130f26;--card:#1e1839;--ink:#f1eeff;--key:#2c2450;--op:#8a63ff;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
+.app{max-width:440px;height:100%;margin:auto;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 16px}h1{font-size:20px;margin:0}
+main{flex:1;overflow:auto;padding:0 12px 12px}
+button,input,select{font:inherit;color:var(--ink);border:0;border-radius:14px}
+button{background:var(--key);cursor:pointer;min-height:48px;padding:8px 12px}button:active{transform:scale(.95)}button:focus-visible{outline:3px solid var(--eq)}
+#calc{display:flex;flex-direction:column;min-height:100%}
+#out{flex:1;min-height:110px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;text-align:right;overflow-wrap:anywhere;padding:8px}
+#exp{opacity:.65}#res{font-size:52px;font-weight:700;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}#pad button{min-height:62px;border-radius:22px;font-size:22px}.sci{margin-bottom:10px}
+#pad .op{background:var(--op);color:#fff}#pad .eq{background:var(--eq);color:#2a0b03;font-weight:700}
+#nav{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#nav button{background:var(--card);min-height:96px;font-size:13px}#nav span{display:block;font-size:30px}
+#form{background:var(--card);border-radius:20px;padding:16px}label{display:block;margin:12px 0 4px}input,select{width:100%;padding:14px;background:var(--key)}
+.ans{font-size:20px;font-weight:700;margin-top:16px;line-height:1.8}
+#hist button{display:block;width:100%;text-align:right;margin-bottom:8px;background:var(--card)}.row{display:flex;gap:8px;margin-bottom:12px}.row button{flex:1}
+#bar{display:flex;gap:6px;padding:8px 12px;background:var(--card)}#bar button{flex:1;background:none}#bar button[aria-pressed=true]{background:var(--op);color:#fff}
+/* shop calculator */
+:root,:root:not([data-theme=light]),:root[data-theme=dark]{--bg:#2b2e33;--card:#3a3e45;--ink:#f2f2ee;--key:#4a4f58;--op:#1f5f99;--eq:#c8452d;color-scheme:dark}
+#solar{width:90px;height:24px;border-radius:4px;background:repeating-linear-gradient(90deg,#4a2f2a 0 21px,#b8a48f 21px 22px)}
+#out{background:#b9c7a4;color:#17200f;border:6px solid #15171a;border-radius:12px;padding:8px 12px;min-height:110px;margin-bottom:12px;box-shadow:inset 0 4px 10px #0006;font-family:ui-monospace,Consolas,monospace}
+#res{font-size:44px;font-style:italic}#ind{align-self:flex-start;font-size:13px;min-height:18px;font-weight:700}
+#pad{grid-template-columns:repeat(5,1fr);gap:8px}#pad button{min-height:56px;padding:4px;border-radius:10px;font-size:20px;font-weight:700;background:#e9e8e3;color:#1c1d1f;box-shadow:0 4px 0 #111}
+#pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #111}#pad .op{background:var(--op);color:#fff}#pad .eq{background:#e0912f}#pad .fn{background:#565c66;color:#fff;font-size:15px}#pad .ac{background:var(--eq);color:#fff}
+#nav button{background:var(--card)}
+#title{flex:1;min-width:0;font-size:18px}#solar{width:66px;margin:0 8px;flex:none}
+#pad button{background:var(--num,#e9e8e3);color:var(--numink,#1c1d1f)}#pad .op{background:var(--op);color:#fff}#pad .eq{background:var(--eqk,#e0912f);color:#fff}#pad .fn{background:var(--fn,#565c66);color:#fff}#pad .ac{background:var(--eq);color:#fff}
+#out{background:var(--lcd,#b9c7a4);color:var(--lcdink,#17200f)}#bar button[aria-pressed=true]{color:#fff}
+#pal{position:relative;width:48px;height:48px;margin:0 8px;flex:none;display:grid;place-items:center;font-size:22px;border-radius:14px;background:var(--key)}#pal select{position:absolute;inset:0;opacity:0;padding:0}#title{font-size:17px}
+</style></head><body><div class="app"><header><h1 id="title">अविराज / डोली परिकलक</h1><label id="pal">🎨<select id="theme" aria-label="Colour theme"></select></label><button id="sw">Scientific</button></header><main>
+<section id="calc"><div id="out" aria-live="polite"><div id="ind"></div><div id="exp"></div><div id="res">0</div></div><div class="grid sci" id="sci"></div><div class="grid" id="pad"></div></section>
+<nav id="nav" hidden></nav><section id="form" hidden></section>
+<section id="history" hidden><div class="row"><button id="copy">Copy result</button><button id="clear">Clear history</button></div><div id="hist"></div></section>
+</main><div id="bar"><button data-t="calc">Calculator</button><button data-t="tools">All tools</button><button data-t="history">History</button></div></div><script>
+const $=id=>document.getElementById(id);
+const modes=['Basic','Scientific','GST','EMI','SIP','Discount','Age','Converter','Graph','Cash Counter','Binary/Hex','Currency'];
+let hist=[];try{const h=JSON.parse(localStorage.getItem('calcHist'));if(Array.isArray(h))hist=h}catch{}
+function drawHist(){try{localStorage.setItem('calcHist',JSON.stringify(hist))}catch{}
+  $('hist').replaceChildren(...hist.map(h=>{const b=document.createElement('button');b.textContent=h.x+' = '+fmt(h.r);b.onclick=()=>{const v=String(+h.r.toPrecision(12));if(v.includes('e'))return;if(done)e='';done=false;e+=e&&/[\d.π)%]$/.test(e)?'×':'';e+=v.startsWith('-')?'('+v+')':v;$('exp').textContent='';$('res').textContent=e};return b}))}
+let mode='Basic',e='',done=false;
+const fmt=n=>Number.isFinite(n)?(+n.toPrecision(12)).toLocaleString('en-IN',{maximumFractionDigits:8}):'Math error';
+const D=Math.PI/180;
+function evaluate(x){
+  const t=x.match(/\d+\.?\d*|\.\d+|sin|cos|tan|log|ln|√|π|[-+×÷^%()]/g)||[];let i=0;
+  const sum=()=>{let v=term();while(t[i]==='+'||t[i]==='-'){const o=t[i++],start=i;let r=term();if(t[i-1]==='%'&&i-start===2)r*=v;v=o==='+'?v+r:v-r}return v};
+  const term=()=>{let v=unary();for(;;){if(t[i]==='×'){i++;v*=unary()}else if(t[i]==='÷'){i++;v/=unary()}else if(/^(\(|π|√|sin|cos|tan|log|ln)$/.test(t[i]))v*=unary();else return v}};
+  const unary=()=>{if(t[i]==='-'){i++;return -unary()}let v=atom();while(t[i]==='%'){i++;v/=100}if(t[i]==='^'){i++;v=v**unary()}return v};
+  const atom=()=>{const k=t[i++];
+    if(k==='('){const v=sum();if(t[i]===')')i++;return v}
+    if(k==='π')return Math.PI;
+    const f={'√':Math.sqrt,sin:a=>Math.sin(a*D),cos:a=>Math.cos(a*D),tan:a=>Math.tan(a*D),log:Math.log10,ln:Math.log}[k];
+    if(f)return f(atom());
+    return k===undefined?NaN:Number(k)};
+  const v=sum();return i<t.length?NaN:v;
+}
+let mem=0,gt=0,mu=null;
+const ind=()=>$('ind').textContent=[mem?'M':'',gt?'GT':'',mu!==null?'MU':''].join('  ').trim();
+const put=v=>{if(done)e='';done=false;const x=String(+v.toPrecision(12));if(x.includes('e'))return;e+=e&&/[\d.π)%]$/.test(e)?'×':'';e+=v<0?'('+x+')':x;$('res').textContent=e};
+function press(k){
+  if(k==='AC'||k==='C'){e='';done=false;gt=0;mu=null;$('exp').textContent='';$('res').textContent='0';return ind()}
+  if(k==='CE'){e=e.replace(/(\d+\.?\d*|\.\d+|.)$/,'');done=false;$('res').textContent=e||'0';return}
+  if(k==='MC'){mem=0;return ind()}
+  if(k==='MR'){put(mem);return ind()}
+  if(k==='GT'){$('exp').textContent='Grand total';$('res').textContent=fmt(gt);e=String(+gt.toPrecision(12));done=true;return}
+  if(k==='M+'||k==='M-'){const v=evaluate(e||'0');if(Number.isFinite(v)){mem+=k==='M+'?v:-v;$('exp').textContent='Memory: '+fmt(mem);$('res').textContent=fmt(v);done=true}return ind()}
+  if(k==='MU'){const v=evaluate(e);if(Number.isFinite(v)){mu=v;e='';$('exp').textContent='Cost '+fmt(v)+': enter margin %, then =';$('res').textContent='0'}return ind()}
+  if(k==='='&&mu!==null){const m=evaluate(e),r=mu/(1-m/100);$('exp').textContent='Cost '+fmt(mu)+', margin '+fmt(m)+'%';$('res').textContent=Number.isFinite(r)?fmt(r):'Math error';e=Number.isFinite(r)?String(+r.toPrecision(12)):'';mu=null;done=true;return ind()}
+  if(k==='C'){e='';done=false}
+  else if(k==='⌫'){e=e.replace(/(sin\(|cos\(|tan\(|log\(|ln\(|√\(|.)$/,'');done=false}
+  else if(k==='='){if(!e)return;const r=evaluate(e);if(Number.isFinite(r)){gt+=r;ind();hist=[{x:e,r},...hist].slice(0,8);drawHist()}$('exp').textContent=e+' =';$('res').textContent=fmt(r);e=Number.isFinite(r)?String(+r.toPrecision(12)):'';if(/e/.test(e))e='';done=true;return}
+  else{if(done&&/^[\d.π(√sctl]/.test(k))e='';done=false;e+=/^(sin|cos|tan|log|ln|√)$/.test(k)?k+'(':k}
+  $('exp').textContent='';$('res').textContent=e||'0';
+}
+function keys(box,list){list.split(' ').forEach(k=>{const b=document.createElement('button');b.textContent=k;if(['÷','×','-','+'].includes(k))b.className='op';else if(k==='AC'||k==='CE')b.className='ac';else if(/^(M|GT|√|%|⌫|\(|\))/.test(k))b.className='fn';if(k==='=')b.className='eq';b.onclick=()=>press(k);$(box).append(b)})}
+keys('sci','sin cos tan √ log ln π ^');
+keys('pad','MC MR M- M+ GT √ % MU CE AC 7 8 9 ÷ ⌫ 4 5 6 × ( 1 2 3 - ) 0 00 . + =');
+
+const forms={
+ GST:[[['Amount (₹)',''],['GST %',18]],(a,r)=>`Including GST: ₹${fmt2(a*(1+r/100))}<br>Tax: ₹${fmt2(a*r/100)}<br><br>If the amount already includes GST:<br>Before tax: ₹${fmt2(a*100/(100+r))}<br>Tax: ₹${fmt2(a*r/(100+r))}`],
+ EMI:[[['Loan (₹)',''],['Annual interest %',10],['Months',12]],(p,a,n)=>{if(!n)return'';const r=a/1200,m=r?p*r/(1-(1+r)**-n):p/n;return `EMI: ₹${fmt2(m)}<br>Total interest: ₹${fmt2(m*n-p)}<br>Total payment: ₹${fmt2(m*n)}`}],
+ Discount:[[['Price (₹)',''],['Discount %',10]],(p,d)=>d>100?'Discount cannot exceed 100%':`You pay: ₹${fmt2(p*(1-d/100))}<br>You save: ₹${fmt2(p*d/100)}`]
+};
+const table=o=>Object.fromEntries(o.split(';').map(x=>{const [k,v]=x.split('=');return[k,+v]}));
+const units={
+ 'Length':table('mm=0.001;cm=0.01;meter=1;km=1000;inch=0.0254;feet=0.3048;yard=0.9144;mile=1609.344;nautical mile=1852'),
+ 'Weight':table('mg=0.000001;gram=0.001;kg=1;quintal=100;tonne=1000;tola=0.0116638038;ounce=0.028349523125;pound=0.45359237'),
+ 'Area':table('sq cm=0.0001;sq meter=1;sq feet=0.09290304;sq gaj=0.83612736;acre=4046.8564224;hectare=10000;sq km=1000000;sq mile=2589988.110336'),
+ 'Volume':table('ml=0.001;liter=1;cubic meter=1000;cubic feet=28.316846592;US cup=0.2365882365;US gallon=3.785411784;UK gallon=4.54609'),
+ 'Speed':table('m/s=1;km/h=0.2777777777777778;mph=0.44704;knot=0.5144444444444445;feet/s=0.3048'),
+ 'Time':table('millisecond=0.001;second=1;minute=60;hour=3600;day=86400;week=604800;year (365 days)=31536000'),
+ 'Data':table('bit=0.125;byte=1;KB=1024;MB=1048576;GB=1073741824;TB=1099511627776'),
+ 'Pressure':table('pascal=1;kPa=1000;bar=100000;psi=6894.757293168;atm=101325;mmHg=133.322387415'),
+ 'Energy':table('joule=1;kJ=1000;calorie=4.184;kcal=4184;Wh=3600;kWh (unit)=3600000;BTU=1055.05585262'),
+ 'Power':table('watt=1;kW=1000;MW=1000000;HP=745.6998715823'),
+ 'Angle':table('degree=1;radian=57.29577951308232;gradian=0.9'),
+ 'Temperature':table('°C=1;°F=1;Kelvin=1')
+};
+function convert(cat,v,f,t){if(cat!=='Temperature')return v*units[cat][f]/units[cat][t];
+  const c=f==='°F'?(v-32)*5/9:f==='Kelvin'?v-273.15:v;return t==='°F'?c*9/5+32:t==='Kelvin'?c+273.15:c}
+const opts=o=>o.map(k=>`<option>${k}</option>`).join('');
+forms.Currency=[[['Amount',''],['Exchange rate: ₹ per 1 foreign unit (enter today’s rate)','']],(a,r)=>r?`Foreign to rupees: ₹${fmt2(a*r)}<br>Rupees to foreign: ${fmt2(a/r)}`:'Enter a rate above 0'];
+forms.SIP=[[['Monthly investment (₹)',''],['Expected annual return %',12],['Years',10]],(p,a,y)=>{const n=y*12,r=a/1200,v=r?p*((1+r)**n-1)/r*(1+r):p*n;return `Total invested: ₹${fmt2(p*n)}<br>Estimated value: ₹${fmt2(v)}<br>Estimated gain: ₹${fmt2(v-p*n)}<br><small>Actual returns may be higher or lower.</small>`}];
+function age(v){const a=new Date(v),n=new Date();if(!v||a>n)return'Choose a valid date of birth';
+  let y=n.getFullYear()-a.getUTCFullYear(),m=n.getMonth()-a.getUTCMonth(),d=n.getDate()-a.getUTCDate();
+  if(d<0){m--;const last=new Date(n.getFullYear(),n.getMonth(),0).getDate();d=Math.max(last-a.getUTCDate(),0)+n.getDate()}if(m<0){y--;m+=12}return `${y} years, ${m} months, ${d} days`}
+const field=(id,l,attr='')=>`<label for="${id}">${l}</label><input id="${id}" ${attr}>`,notes=[500,200,100,50,20,10,5,2,1];
+function plot(){const c=$('cv'),g=c.getContext('2d'),f=$('fx').value.toLowerCase().replace(/\*/g,'×').replace(/\//g,'÷'),R=+$('rg').value||10,W=c.width,h=W/2;
+  g.clearRect(0,0,W,W);g.strokeStyle='#888';g.lineWidth=1;g.beginPath();g.moveTo(0,h);g.lineTo(W,h);g.moveTo(h,0);g.lineTo(h,W);g.stroke();
+  g.strokeStyle='#e0a100';g.lineWidth=4;g.beginPath();let on=false,found=false,last=0;
+  for(let i=0;i<=W;i++){const y=evaluate(f.replace(/x/g,'('+((i-h)/h*R).toFixed(8)+')')),py=h-y/R*h;
+    if(!Number.isFinite(py)||(on&&Math.abs(py-last)>W)){on=false;continue}found=true;on?g.lineTo(i,py):g.moveTo(i,py);on=true;last=py}
+  g.stroke();$('ans').textContent=found?'x and y: -'+R+' to '+R:'Check the formula'}
+function extra2(m){const F=$('form'),end='<div class="ans" id="ans" aria-live="polite"></div>';
+  if(m==='Graph'){F.innerHTML=field('fx','y =','value="x^2÷4" autocapitalize="off"')+field('rg','Range','type="number" min="1" value="10"')+'<canvas id="cv" width="600" height="600" style="width:100%;margin-top:10px"></canvas>'+end+'<small>sin, cos and tan use degrees.</small>';F.oninput=plot;plot()}
+  else if(m==='Cash Counter'){F.innerHTML=notes.map(n=>field('n'+n,'Count of ₹'+n,'type="number" min="0" step="1" inputmode="numeric"')).join('')+end;
+    F.oninput=()=>{let t=0,c=0;for(const n of notes){const q=Math.max(0,Math.floor(+$('n'+n).value||0));t+=q*n;c+=q}$('ans').innerHTML=`Total amount: ₹${fmt2(t)}<br>Total notes and coins: ${c}`};F.oninput()}
+  else{F.innerHTML=field('num','Whole number (0 or more)')+'<label for="base">Input base</label><select id="base"><option value="10">Decimal</option><option value="2">Binary</option><option value="8">Octal</option><option value="16">Hex</option></select>'+end;
+    F.oninput=()=>{const v=$('num').value.trim(),b=+$('base').value,ok=v&&[...v].every(ch=>!isNaN(parseInt(ch,b)));
+      if(!ok){$('ans').textContent=v?'Not a valid number for this base':'';return}
+      const n=BigInt(b===10?v:({2:'0b',8:'0o',16:'0x'})[b]+v);$('ans').innerHTML=`Decimal: ${n}<br>Binary: ${n.toString(2)}<br>Octal: ${n.toString(8)}<br>Hex: ${n.toString(16).toUpperCase()}`};F.oninput()}
+}
+function extra(m){const F=$('form'),end='<div class="ans" id="ans" aria-live="polite"></div>';
+  if(m==='Date Gap'){F.innerHTML=field('d1','Start date','type="date"')+field('d2','End date','type="date"')+end;F.oninput=()=>{const a=$('d1').value,b=$('d2').value;$('ans').textContent=a&&b?Math.abs(new Date(b)-new Date(a))/864e5+' days':'Choose both dates'};F.oninput();return}
+  if(m==='Age'){F.innerHTML='<label for="dob">Date of birth</label><input id="dob" type="date">'+end;F.oninput=()=>{$('ans').textContent=age($('dob').value)};F.oninput();return}
+  F.innerHTML='<label for="cat">Category</label><select id="cat">'+opts(Object.keys(units))+'</select><label for="q">Value</label><input id="q" type="number" inputmode="decimal"><label for="from">From</label><select id="from"></select><label for="to">To</label><select id="to"></select>'+end;
+  const run=()=>{const q=$('q').value,t=$('to').value;$('ans').textContent=q===''?'':+convert($('cat').value,+q,$('from').value,t).toPrecision(10)+' '+t};
+  const fill=()=>{const k=Object.keys(units[$('cat').value]);$('from').innerHTML=$('to').innerHTML=opts(k);$('to').selectedIndex=1;run()};
+  F.oninput=ev=>ev.target.id==='cat'?fill():run();fill()}
+const fmt2=n=>n.toLocaleString('en-IN',{maximumFractionDigits:2});
+function show(m){
+  mode=m;view('calc');$('title').textContent=m==='Basic'?'अविराज / डोली परिकलक':m;const sc=m==='Basic'||m==='Scientific';$('sw').hidden=!sc;$('sw').textContent=m==='Basic'?'Scientific':'Basic';
+  const f=forms[m],x=['Date Gap','Age','Converter','Graph','Cash Counter','Binary/Hex'].includes(m);$('calc').hidden=!!f||x;$('form').hidden=!f&&!x;$('sci').style.display=m==='Scientific'?'':'none';
+  if(x)return ['Date Gap','Age','Converter'].includes(m)?extra(m):extra2(m);if(!f)return;
+  $('form').innerHTML=f[0].map(([l,v],i)=>`<label for="i${i}">${l}</label><input id="i${i}" type="number" min="0" inputmode="decimal" value="${v}">`).join('')+'<div class="ans" id="ans" aria-live="polite"></div>';
+  const run=()=>{const v=f[0].map((_,i)=>$('i'+i).value);$('ans').innerHTML=v.some(x=>x===''||x<0)?'Enter valid values in all fields':f[1](...v.map(Number))};
+  $('form').oninput=run;run();
+}
+
+addEventListener('keydown',ev=>{if(!['Basic','Scientific'].includes(mode)||ev.ctrlKey||ev.metaKey)return;const k={'*':'×','/':'÷',Enter:'=',Backspace:'⌫',Escape:'C'}[ev.key]||ev.key;if(/^[\d.+\-()%^×÷=⌫C]$/.test(k)){ev.preventDefault();press(k)}});
+$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText($('res').textContent);b.textContent='Copied'}catch{b.textContent='Copy failed'}setTimeout(()=>b.textContent='Copy result',1500)};
+$('clear').onclick=()=>{hist=[];drawHist()};
+forms.Percent=[[['Value (marks, sales...)',''],['Total','']],(v,t)=>t?`${fmt2(v/t*100)}% of total`:'Total must be above 0'];
+forms['Split Bill']=[[['Bill (₹)',''],['People',2],['Tip %',0]],(b,n,t)=>n>=1?`Each pays: ₹${fmt2(b*(1+t/100)/n)}`:'At least 1 person'];
+forms.BMI=[[['Weight (kg)',''],['Height (cm)','']],(w,h)=>h?`BMI: ${fmt2(w/(h/100)**2)}<br><small>General guide for adults only.</small>`:'Enter height'];
+function view(t){$('calc').hidden=t!=='calc';$('form').hidden=true;$('nav').hidden=t!=='tools';$('history').hidden=t!=='history';
+  [...$('bar').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t))}
+const icons={GST:'🧾',EMI:'🏦',SIP:'📈',Discount:'🏷️',Age:'🎂','Date Gap':'📅',Converter:'🔁',Currency:'💱',Graph:'📉','Cash Counter':'💵','Binary/Hex':'💻',Percent:'💯','Split Bill':'🍽️',BMI:'⚖️'};
+for(const [m,i] of Object.entries(icons)){const b=document.createElement('button');b.innerHTML=`<span aria-hidden="true">${i}</span>${m}`;b.onclick=()=>{show(m);$('bar').children[1].setAttribute('aria-pressed',true);$('bar').children[0].setAttribute('aria-pressed',false)};$('nav').append(b)}
+$('bar').onclick=ev=>{const t=ev.target.dataset.t;if(!t)return;if(t==='calc')return show('Basic');mode='';view(t);$('sw').hidden=true;$('title').textContent=t==='tools'?'All tools':'History'};
+$('sw').onclick=()=>show(mode==='Basic'?'Scientific':'Basic');
+$('hist').addEventListener('click',()=>show('Basic'));
+drawHist();show('Basic');
+const themes=[["Shop Classic",1,"2b2e33","3a3e45","4a4f58","f2f2ee","1f5f99","c8452d","e0912f","e9e8e3","1c1d1f","565c66","b9c7a4","17200f"],["Midnight",1,"000000","17171a","2a2a2e","ffffff","b35c00","a5231b","c96a00","333336","ffffff","5c5c61","101012","ffffff"],["Snow",0,"f7f8fa","ffffff","e6e9ef","1b1f27","1a5fd0","c03a2b","1a5fd0","ffffff","1b1f27","4b5563","eef2f7","111827"],["Ocean",1,"082f49","0c4a6e","155e85","f0f9ff","0369a1","be123c","0e7490","e0f2fe","082f49","075985","bae6fd","082f49"],["Forest",1,"10271b","1a3a29","255039","effaf2","15803d","b91c1c","a16207","ecfdf3","10271b","3f6250","c7e8b5","10271b"],["Sunset",1,"3b1026","561a38","732850","fff1f2","c2410c","9f1239","be185d","ffe4d6","3b1026","8a3b5c","fed7aa","431407"],["Royal Purple",1,"1e1245","2e1d66","41298a","f5f3ff","7c3aed","be123c","a21caf","ede9fe","1e1245","5b46a0","ddd6fe","1e1245"],["Rose",0,"fff1f4","ffffff","fbd5de","4a0d1f","be185d","9f1239","db2777","ffffff","4a0d1f","9d5468","fce7f3","4a0d1f"],["Mint",0,"ecfdf5","ffffff","cdeee0","063b2c","047857","b91c1c","0f766e","ffffff","063b2c","3f6f60","d1fae5","063b2c"],["Lavender",0,"f4f1ff","ffffff","e3dcfb","2a1a5e","6d28d9","b4235a","7c3aed","ffffff","2a1a5e","6b5b95","ede9fe","2a1a5e"],["Sand",0,"f7f0e1","fffaf0","eadfc4","3f2d12","92400e","a33a22","a16207","fffaf0","3f2d12","7c6a4a","e5e0bd","2f2a10"],["Coffee",1,"2a1c14","3d2a1e","55392a","fbf3ea","92500f","a63d2a","b45309","f1e2d0","2a1c14","6f5141","d6c3a1","2a1c14"],["Ruby",1,"3a070d","5a0d16","7d1622","fff5f5","b91c1c","111111","b45309","fde8e8","3a070d","8f2f3a","fecaca","3a070d"],["Gold",1,"14110a","231e12","3a321d","fdf3d0","8a6d1a","8f2d1c","a67c00","f5e6b3","1c1608","5c5030","e8d58a","1c1608"],["Neon",1,"05010f","12082b","241350","e9fbff","7b2ff7","c9006b","007a8c","140a33","39ffcb","2b1a5c","020617","39ffcb"],["Slate",1,"1e293b","334155","475569","f8fafc","2563eb","dc2626","d97706","f1f5f9","0f172a","64748b","cbd5e1","0f172a"],["Sky",0,"e0f2fe","f8fdff","bae6fd","0c2d48","0369a1","be123c","0284c7","ffffff","0c2d48","47657d","f0f9ff","0c2d48"],["High Contrast",1,"000000","000000","222222","ffff00","0000cc","cc0000","006600","ffffff","000000","333333","ffffff","000000"]];
+const vars='bg card key ink op eq eqk num numink fn lcd lcdink'.split(' ');
+function paint(i){const t=themes[i]||themes[0],st=document.documentElement.style;vars.forEach((v,k)=>st.setProperty('--'+v,'#'+t[k+2]));st.colorScheme=t[1]?'dark':'light';try{localStorage.setItem('calcTheme',i)}catch{}}
+themes.forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=t[0];$('theme').append(o)});
+let ti=0;try{ti=+localStorage.getItem('calcTheme')||0}catch{}
+$('theme').value=ti;$('theme').onchange=()=>paint(+$('theme').value);paint(ti);
+</script></body></html>
